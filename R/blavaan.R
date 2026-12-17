@@ -483,7 +483,13 @@ blavaan <- function(...,  # default lavaan arguments
       if(target == "jags") {
         for(i in 1:length(fload)) {
           if(LAV@ParTable$prior[fload[i]] != "") {
-            LAV@ParTable$prior[fload[i]] <- paste(LAV@ParTable$prior[fload[i]], trunop, sep="")
+            ## user may have already truncated the prior
+            if(!grepl("T\\(", LAV@ParTable$prior[fload[i]])) {
+              LAV@ParTable$prior[fload[i]] <- paste(LAV@ParTable$prior[fload[i]], trunop, sep="")
+            }
+          } else if(LAV@ParTable$free[fload[i]] > 0) {
+            ## set_parvec() adds the default prior
+            LAV@ParTable$prior[fload[i]] <- trunop
           }
         }
       }

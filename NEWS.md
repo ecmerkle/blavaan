@@ -40,6 +40,8 @@
 
 * summary(fit, bf = TRUE) fails with a "Bad prior specification" error for models estimated via Stan (reported by Kyle Hickerson).
 
+* For target = "jags" with std.lv = TRUE, the first loading of each latent variable is not constrained to be positive unless it has an explicit prior, so chains can converge to opposite signs (reported by Florian Scharf).
+
 
 # Version 0.5-10
 ## New features

@@ -164,6 +164,10 @@ set_parvec <- function(TXT2, partable, dp, cp, lv.x.wish, lv.names.x, ov.names, 
           if(length(partype) > 1) partype <- partype[1] # due to psi and ibpsi
 
           partable$prior[i] <- dp[partype]
+        } else if(trimws(partable$prior[i]) == "T(0,)") {
+          ## truncated default prior, from std.lv=TRUE; dp could already be truncated
+          trunc <- ifelse(grepl("T\\(", dp[["lambda"]]), "", partable$prior[i])
+          partable$prior[i] <- paste0(dp[["lambda"]], trunc)
         }
         if(grepl(")[", partable$prior[i], fixed=TRUE)) {
           ## this avoids wiggle priors, which have param indexing
@@ -277,5 +281,9 @@ set_parvec <- function(TXT2, partable, dp, cp, lv.x.wish, lv.names.x, ov.names, 
     }
     TXT2 <- paste(TXT2, "\n", sep="")
   }
+
+  ## equality-constrained loadings do not get the std.lv truncation
+  partable$prior[trimws(partable$prior) == "T(0,)"] <- ""
+
   list(TXT2 = TXT2, TXT3 = TXT3, partable = partable)
 }
