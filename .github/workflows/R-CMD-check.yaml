@@ -39,6 +39,15 @@ jobs:
           http-user-agent: ${{ matrix.config.http-user-agent }}
           use-public-rspm: true
 
+      ## rjags >= 5 needs JAGS 5, which is in CRAN's Ubuntu repository but not Ubuntu's own
+      - name: Install JAGS 5 (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo wget -qO /etc/apt/trusted.gpg.d/cran_ubuntu_key.asc https://cloud.r-project.org/bin/linux/ubuntu/marutter_pubkey.asc
+          echo "deb https://cloud.r-project.org/bin/linux/ubuntu $(lsb_release -cs)-cran40/" | sudo tee /etc/apt/sources.list.d/cran.list
+          sudo apt-get update
+          sudo apt-get install -y jags
+
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           extra-packages: rcmdcheck, rjags, runjags
