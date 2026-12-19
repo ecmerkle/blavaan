@@ -121,11 +121,11 @@ functions { // you can use these in R following `rstan::expose_stan_functions("f
 
     // 2. compute lpdf, around line 203 of lav_mvnorm_cluster
     Sigma_w_inv = inverse_spd(Sigma_w);
-    Sigma_w_ld = log_determinant(Sigma_w);
+    Sigma_w_ld = log_determinant_spd(Sigma_w);
 
     if (N_between > 0) {
       Sigma_zz_inv = inverse_spd(Sigma_zz);
-      Sigma_zz_ld = log_determinant(Sigma_zz);
+      Sigma_zz_ld = log_determinant_spd(Sigma_zz);
       Sigma_yz_zi = Sigma_yz * Sigma_zz_inv;
       Sigma_b_z = Sigma_b - Sigma_yz * Sigma_yz_zi';
     } else {
@@ -163,7 +163,7 @@ functions { // you can use these in R following `rstan::expose_stan_functions("f
       }
       Sigma_j = (nj * Sigma_b_z) + Sigma_w;
       Sigma_j_inv = inverse_spd(Sigma_j); // FIXME npd exceptions for within-only
-      Sigma_j_ld = log_determinant(Sigma_j);
+      Sigma_j_ld = log_determinant_spd(Sigma_j);
       L[clz] = Sigma_zz_ld + Sigma_j_ld;
     
       if (N_between > 0) {
@@ -440,7 +440,7 @@ functions { // you can use these in R following `rstan::expose_stan_functions("f
       A = Sigmainv[obsidx[(Nobs + 1):np], obsidx[1:Nobs]];
 
       out[1:Nobs, 1:Nobs] = Sigmainv[obsidx[1:Nobs], obsidx[1:Nobs]] - A' * mdivide_left_spd(H, A);
-      out[Nobs + 1, Nobs + 1] = logdet + log_determinant(H);
+      out[Nobs + 1, Nobs + 1] = logdet + log_determinant_spd(H);
     }
 
     return out;
@@ -562,10 +562,10 @@ functions { // you can use these in R following `rstan::expose_stan_functions("f
     Sigma_b_bb = Sigma_b[both_local, both_local];
 
     Sigma_w_inv = inverse_spd(Sigma_w);
-    Sigma_w_ld = log_determinant(Sigma_w);
+    Sigma_w_ld = log_determinant_spd(Sigma_w);
     if (N_between > 0) {
       Sigma_zz_inv = inverse_spd(Sigma_zz);
-      Sigma_zz_ld = log_determinant(Sigma_zz);
+      Sigma_zz_ld = log_determinant_spd(Sigma_zz);
     }
 
     // 2. cache per-Y-pattern precision + logdet, via the existing
@@ -1810,7 +1810,7 @@ transformed parameters {
   if (!multilev) {
     for (g in 1:Ng) {
       Sigmainv_grp[g] = inverse_spd(Sigma[g]);
-      logdetSigma_grp[g] = log_determinant(Sigma[g]);
+      logdetSigma_grp[g] = log_determinant_spd(Sigma[g]);
     }
     if (use_suff) {
       for (patt in 1:Np) {    
@@ -2330,10 +2330,10 @@ generated quantities { // these matrices are saved in the output but do not figu
 
 	for (g in 1:Ng) {
 	  Sigma_sat_inv_grp[g] = inverse_spd(Sigma_sat[g]);
-	  logdetS_sat_grp[g] = log_determinant(Sigma_sat[g]);
+	  logdetS_sat_grp[g] = log_determinant_spd(Sigma_sat[g]);
 
 	  Sigma_rep_sat_inv_grp[g] = inverse_spd(Sigma_rep_sat[g]);
-	  logdetS_rep_sat_grp[g] = log_determinant(Sigma_rep_sat[g]);
+	  logdetS_rep_sat_grp[g] = log_determinant_spd(Sigma_rep_sat[g]);
 	}
 
 	for (mm in 1:Np) {

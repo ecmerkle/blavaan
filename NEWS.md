@@ -42,6 +42,7 @@
 
 * For target = "jags" with std.lv = TRUE, the first loading of each latent variable is not constrained to be positive unless it has an explicit prior, so chains can converge to opposite signs (reported by Florian Scharf).
 
+* Some two-level models fail (divergent transitions and stuck samples) when using RcppEigen 0.5.0.1-1.
 
 # Version 0.5-10
 ## New features
