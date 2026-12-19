@@ -259,13 +259,18 @@ pp_twolevel <- function(lavobject, thin = 1, parallel = TRUE,
 
       c(T_obs = -2 * (ll_fit_obs - ll_sat_obs),
         T_rep = -2 * (ll_fit_rep - ll_sat_rep))
-    }, error = function(e) c(T_obs = NA_real_, T_rep = NA_real_))
+    }, error = function(e) {
+      ## keep the message so the warning below can report it
+      structure(c(T_obs = NA_real_, T_rep = NA_real_), err = conditionMessage(e))
+    })
   }
 
   loop.args <- list(X = 1:n.chains, FUN = function(j) {
-    sapply(1:psamp, function(i) {
+    draws <- lapply(1:psamp, function(i) {
       tl_draw_stat(lavmcmc[[j]][samp.indices[i], ])
     })
+    list(stats = sapply(draws, as.numeric, simplify = "array"),
+         errs = unlist(lapply(draws, attr, "err")))
   })
 
   if (parallel) {
@@ -275,8 +280,9 @@ pp_twolevel <- function(lavobject, thin = 1, parallel = TRUE,
     res <- do.call("lapply", loop.args)
   }
 
-  T_obs <- unlist(lapply(res, function(x) x["T_obs", ]))
-  T_rep <- unlist(lapply(res, function(x) x["T_rep", ]))
+  T_obs <- unlist(lapply(res, function(x) x$stats[1, ]))
+  T_rep <- unlist(lapply(res, function(x) x$stats[2, ]))
+  errs <- unique(unlist(lapply(res, function(x) x$errs)))
 
   n_bad <- sum(is.na(T_obs) | is.na(T_rep))
   if (n_bad > 0L) {
@@ -284,7 +290,8 @@ pp_twolevel <- function(lavobject, thin = 1, parallel = TRUE,
             " posterior draws produced a numerically degenerate ",
             "two-level ppp statistic (e.g. a non-positive-definite ",
             "model-implied covariance) and were excluded from the ppp ",
-            "calculation.")
+            "calculation.",
+            if (length(errs) > 0L) paste0(" First error: ", errs[1]))
   }
 
   list(ppval = mean(T_rep > T_obs, na.rm = TRUE),

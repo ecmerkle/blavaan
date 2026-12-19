@@ -77,6 +77,7 @@ robust_fit <- function(FUN, ..., rhat_cutoff = 1.05, max_tries = 3,
       if (result$converged) "CONVERGED" else "DID NOT CONVERGE",
       result$attempts,
       if (is.finite(result$rhat_max)) round(result$rhat_max, 3) else "NA"))
+    if (!is.null(result$error)) cat("[robust_fit] last error:", result$error, "\n")
   }
   result
 }
